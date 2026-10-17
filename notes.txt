@@ -1,0 +1,7 @@
+Categorical Accuracy
+
+
+initial train: 0.82
+action_model 1: 0.94
+action_model 2: 0.47
+action_model 3: 0.77
