@@ -1,7 +1,25 @@
-Categorical Accuracy
+Action Models
 
-
-initial train: 0.82
+action_model: 0.82
 action_model 1: 0.94
 action_model 2: 0.47
-action_model 3: 0.77
+
+---------------Started using random state 42--------------
+
+action_model 3: 0.77 
+action_model 4: 0.54
+
+---------------Validation Accuracy-------------------------
+
+action_model 5: CA = 0.62 VA = 0.67
+    Nearly Identical CA and VA
+    Both Rise to around 90% at Epoch 116, then drop
+    all the way down and rise back
+
+
+----------------Started using 0.001 for Adams---------------
+
+action_model 6: CA = 0.92; VA = 0.99
+    Flatlined at 77 until 179, came down and back up
+
+

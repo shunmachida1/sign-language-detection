@@ -1,12 +1,20 @@
 import os
 import numpy as np
 
+import tensorflow as tf
+
 from sklearn.model_selection import train_test_split
+
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import LSTM, Dense
-from tensorflow.keras.callbacks import TensorBoard
+from tensorflow.keras.callbacks import TensorBoard, ModelCheckpoint
 from keras.utils import to_categorical
 
+#CHANGE THIS VARIABLE TO CHANGE THE MODEL FILE
+model_number = 6
+
+#USE COMMAND TO RUN TENSORBOARD
+#python -m tensorboard.main --logdir=Logs
 
 DATA_PATH = "MP_DATA"
 
@@ -37,9 +45,13 @@ x = np.array(sequences)
 
 y = to_categorical(labels).astype(int)
 
-x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42, stratify=labels)
+x_train, x_test, y_train, y_test = train_test_split(
+    x, y, 
+    test_size=0.2, 
+    random_state=42, 
+    stratify=labels)
 
-log_dir = os.path.join('Logs', 'action_model3') #Webapp to monitor training
+log_dir = os.path.join('Logs', f'action_model{model_number}') #Webapp to monitor training
 tb_callback = TensorBoard(log_dir=log_dir)
 
 np.save("x_test.npy", x_test)
@@ -53,11 +65,21 @@ model.add(Dense(64, activation='relu'))
 model.add(Dense(32, activation='relu'))
 model.add(Dense(actions.shape[0], activation='softmax'))
 
-model.compile(optimizer="Adam", loss='categorical_crossentropy', metrics=['categorical_accuracy'])
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=0.0001), 
+    loss='categorical_crossentropy', 
+    metrics=['categorical_accuracy']
+)
 
-model.fit(x_train, y_train, epochs=200, callbacks=[tb_callback])
+model.fit(
+    x_train, 
+    y_train, 
+    epochs=200, 
+    validation_data=(x_test, y_test), 
+    callbacks=[tb_callback]
+)
 #(x.shape) = (90, 30, 1692)
 
-model.save("models/action_model3.keras")
+model.save(f"models/action_model{model_number}.keras")
 print("Model Saved")
 
