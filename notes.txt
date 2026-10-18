@@ -1,25 +1,48 @@
-Action Models
+Action Models - Earliest at the top
 
-action_model: 0.82
-action_model 1: 0.94
-action_model 2: 0.47
+Accuracy Labeled in (Categorical Accuracy, Validation Accuracy)
 
----------------Started using random state 42--------------
+Unless otherwise stated, epochs go to 200
 
-action_model 3: 0.77 
-action_model 4: 0.54
+action_model 9: (1.00, 1.00)
+    climbed and flatlined at around 160
+    didn't stop though, val loss wasn't good enough
+    not sure what that means
+    patience = 35
 
----------------Validation Accuracy-------------------------
+-------------------------------------------------------
+
+action_model 8: Epoch 58: (0.90, 0.99)
+    climbs and stops at epoch 58;
+    patience = 20
+    going to increase patience
+
+---------Implemented callbacks at best weights---------------
+
+action_model 7: CA: 0.93; VA = 0.77
+    CA went up to 1, VA went to 0.88 at around 120
+    went down
+    Going to implement callbacks at best accuracy
+
+----------------Rerecorded data-------------------------
+
+action_model 6: CA = 0.92; VA = 0.99
+    Flatlined at 1 on Epoch 77 until 179, came down and back up
+
+----------------Started using 0.001 for Adams---------------
 
 action_model 5: CA = 0.62 VA = 0.67
     Nearly Identical CA and VA
     Both Rise to around 90% at Epoch 116, then drop
     all the way down and rise back
 
+---------------Added Validation Accuracy-------------------------
 
-----------------Started using 0.001 for Adams---------------
+action_model 4: 0.54
+action_model 3: 0.77 
 
-action_model 6: CA = 0.92; VA = 0.99
-    Flatlined at 77 until 179, came down and back up
+---------------Started using random state 42--------------
 
-
+action_model 2: 0.47
+action_model 1: 0.94
+action_model: 0.82

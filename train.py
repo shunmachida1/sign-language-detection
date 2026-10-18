@@ -7,14 +7,16 @@ from sklearn.model_selection import train_test_split
 
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import LSTM, Dense
-from tensorflow.keras.callbacks import TensorBoard, ModelCheckpoint
+from tensorflow.keras.callbacks import TensorBoard, ModelCheckpoint, EarlyStopping
 from keras.utils import to_categorical
 
-#CHANGE THIS VARIABLE TO CHANGE THE MODEL FILE
-model_number = 6
+input("Did you change the model number")
 
-#USE COMMAND TO RUN TENSORBOARD
-#python -m tensorboard.main --logdir=Logs
+#CHANGE THIS VARIABLE TO CHANGE THE MODEL FILE
+model_number = 9
+
+#USE COMMAND TO RUN TENSORBOARD 
+# python -m tensorboard.main --logdir=Logs
 
 DATA_PATH = "MP_DATA"
 
@@ -45,11 +47,18 @@ x = np.array(sequences)
 
 y = to_categorical(labels).astype(int)
 
-x_train, x_test, y_train, y_test = train_test_split(
+x_temp, x_test, y_temp, y_test = train_test_split(
     x, y, 
     test_size=0.2, 
     random_state=42, 
     stratify=labels)
+
+x_train, x_val, y_train, y_val = train_test_split(
+    x_temp, y_temp,
+    test_size=0.1765,
+    random_state=42,
+    stratify=np.argmax(y_temp, axis=1)
+)
 
 log_dir = os.path.join('Logs', f'action_model{model_number}') #Webapp to monitor training
 tb_callback = TensorBoard(log_dir=log_dir)
@@ -71,15 +80,37 @@ model.compile(
     metrics=['categorical_accuracy']
 )
 
-model.fit(
+os.makedirs("models", exist_ok=True)
+
+checkpoint = ModelCheckpoint( #Saves the Best Weights
+    filepath=f"models/action_model{model_number}_best.keras",
+    monitor="val_loss",
+    save_best_only=True,
+    mode="min",
+    verbose=1
+)
+
+early_stopping = EarlyStopping( #Stops once nothing improves for 20 Epochs
+    monitor="val_loss",
+    patience=35,
+    restore_best_weights=True,
+    mode="min",
+    verbose=1
+)
+
+history = model.fit(
     x_train, 
     y_train, 
     epochs=200, 
-    validation_data=(x_test, y_test), 
-    callbacks=[tb_callback]
+    validation_data=(x_val, y_val), 
+    callbacks=[
+        tb_callback,
+        checkpoint,
+        early_stopping
+    ]
 )
+
 #(x.shape) = (90, 30, 1692)
 
-model.save(f"models/action_model{model_number}.keras")
-print("Model Saved")
+print(f"Model {model_number} Saved")
 
