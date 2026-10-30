@@ -4,6 +4,10 @@ Accuracy Labeled in (Categorical Accuracy, Validation Accuracy)
 
 Unless otherwise stated, epochs go to 200
 
+action_model 10: (0.99, 0.92)
+    rose until 135, then flatlined
+
+
 action_model 9: (1.00, 1.00)
     climbed and flatlined at around 160
     didn't stop though, val loss wasn't good enough

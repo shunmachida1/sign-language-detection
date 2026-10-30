@@ -13,7 +13,7 @@ from keras.utils import to_categorical
 input("Did you change the model number")
 
 #CHANGE THIS VARIABLE TO CHANGE THE MODEL FILE
-model_number = 9
+model_number = 10
 
 #USE COMMAND TO RUN TENSORBOARD 
 # python -m tensorboard.main --logdir=Logs
@@ -60,11 +60,25 @@ x_train, x_val, y_train, y_val = train_test_split(
     stratify=np.argmax(y_temp, axis=1)
 )
 
+os.makedirs("datasets", exist_ok=True)
+
+np.savez(
+    f"datasets/action_model{model_number}_data.npz",
+    x_train=x_train,
+    y_train=y_train,
+    x_val=x_val,
+    y_val=y_val,
+    x_test=x_test,
+    y_test=y_test
+)
+
+print(f"Dataset split saved for model {model_number}")
+
 log_dir = os.path.join('Logs', f'action_model{model_number}') #Webapp to monitor training
 tb_callback = TensorBoard(log_dir=log_dir)
 
-np.save("x_test.npy", x_test)
-np.save("y_test.npy", y_test)
+np.save("tests/x_test.npy", x_test)
+np.save("tests/y_test.npy", y_test)
 
 model = Sequential()
 model.add(LSTM(64, return_sequences=True, activation='relu', input_shape=(30,1692)))
